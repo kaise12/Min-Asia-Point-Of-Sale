@@ -1,0 +1,70 @@
+# Query: http://localhost:5000
+# ContextLines: 1
+
+22 results - 3 files
+
+cafeteria-pos-frontend/src/pages/AdminDashboard.jsx:
+   60    const loadDashboardData = useCallback(() => {
+   61:     const promises = [fetch('http://localhost:5001/api/categories', { headers: authHeaders }).then(r => r.json())];
+   62      
+   63:     if (canManageMenu) promises.push(fetch('http://localhost:5001/api/menu', { headers: authHeaders }).then(r => r.json())); else promises.push(Promise.resolve([]));
+   64:     if (canManageEmployees) promises.push(fetch('http://localhost:5001/api/employees', { headers: authHeaders }).then(r => r.json())); else promises.push(Promise.resolve([]));
+   65:     if (canViewTransactions) promises.push(fetch('http://localhost:5001/api/sales', { headers: authHeaders }).then(r => r.json())); else promises.push(Promise.resolve({ recentOrders: [] }));
+   66:     if (canManageUsers) promises.push(fetch('http://localhost:5001/api/users', { headers: authHeaders }).then(r => r.json())); else promises.push(Promise.resolve([]));
+   67:     if (canViewReports) promises.push(fetch('http://localhost:5001/api/reports/dashboard', { headers: authHeaders }).then(r => r.json())); else promises.push(Promise.resolve(null));
+   68:     if (canViewAudit) promises.push(fetch('http://localhost:5001/api/audit-logs', { headers: authHeaders }).then(r => r.json())); else promises.push(Promise.resolve([]));
+   69  
+
+   90      try {
+   91:       const res = await fetch(`http://localhost:5001/api/orders/${id}/void`, { method: 'POST', headers: authHeaders });
+   92        const data = await res.json();
+
+  100      try {
+  101:       const res = await fetch('http://localhost:5001/api/inventory/count', {
+  102          method: 'POST', headers: authHeaders,
+
+  111      try {
+  112:       const res = await fetch(`http://localhost:5001/api/reports/employee/${emp.id}`, { headers: authHeaders });
+  113        const data = await res.json();
+
+  121      try {
+  122:       const res = await fetch(`http://localhost:5001/api/${type}s/${id}`, { method: 'DELETE', headers: authHeaders });
+  123        if (res.ok) { showMessage('success', `${type} archived.`); loadDashboardData(); } 
+
+  137      };
+  138:     const url = editingId ? `http://localhost:5001/api/products/${editingId}` : 'http://localhost:5000/api/products';
+  139      try {
+
+  153      };
+  154:     const url = editingId ? `http://localhost:5000/api/employees/${editingId}` : 'http://localhost:5000/api/employees';
+  155      try {
+
+  165      try {
+  166:       const res = await fetch('http://localhost:5000/api/users', { method: 'POST', headers: authHeaders, body: JSON.stringify(userForm) });
+  167        const data = await res.json();
+
+  175      try {
+  176:       const res = await fetch('http://localhost:5000/api/settings/reset-meals', { method: 'POST', headers: authHeaders });
+  177        if (res.ok) { showMessage('success', 'All Free Meals reset.'); loadDashboardData(); }
+
+  184      try {
+  185:       const res = await fetch('http://localhost:5000/api/settings/factory-reset', { method: 'POST', headers: authHeaders });
+  186        if (res.ok) { alert("Factory Reset Complete. System wiped."); window.location.reload(); }
+
+cafeteria-pos-frontend/src/pages/Login.jsx:
+  20      try {
+  21:       const response = await fetch('http://localhost:5000/api/auth/login', {
+  22          method: 'POST',
+
+cafeteria-pos-frontend/src/pages/POS.jsx:
+   40    useEffect(() => {
+   41:     fetch('http://localhost:5000/api/menu', { headers: { 'Authorization': `Bearer ${token}` } })
+   42        .then(res => {
+
+   63      try {
+   64:       const response = await fetch('http://localhost:5000/api/scan', {
+   65          method: 'POST',
+
+  106        const payload = { cart, employeeId: currentCustomer !== 'guest' ? currentCustomer.id : null, paymentDetails };
+  107:       const response = await fetch('http://localhost:5000/api/checkout', {
+  108          method: 'POST',
